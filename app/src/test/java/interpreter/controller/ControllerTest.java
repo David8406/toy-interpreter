@@ -59,22 +59,6 @@ class ControllerTest {
     }
 
     @Test
-    void oneStepExecutesOnlyTheTopStatement() throws MyException {
-        PrgState state = PrgState.of(Examples.EX1);
-        Controller controller = new Controller(repoFor(state), false);
-        controller.oneStep(state);
-        assertEquals(new VarDeclStmt("v", new IntType()), state.getExeStack().pop());
-        assertFalse(state.getSymTable().isDefined("v"));
-    }
-
-    @Test
-    void oneStepOnEmptyStackThrows() throws MyException {
-        PrgState state = run(Examples.EX1);
-        Controller controller = new Controller(repoFor(state), false);
-        assertThrows(StatementException.class, () -> controller.oneStep(state));
-    }
-
-    @Test
     void logFileContainsTheFiveSectionsInOrder() throws Exception {
         run(Examples.EX1);
         String log = Files.readString(dir.resolve("log.txt"));

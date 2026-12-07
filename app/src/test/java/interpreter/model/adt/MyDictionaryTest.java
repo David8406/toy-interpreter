@@ -67,4 +67,14 @@ class MyDictionaryTest {
         dict.put("a", 5);
         assertThrows(UnsupportedOperationException.class, () -> dict.toMap().put("b", 7));
     }
+
+    @Test
+    void copyHasTheSameEntriesButIsIndependent() throws ADTException {
+        dict.put("a", 5);
+        IDictionary<String, Integer> copy = dict.copy();
+        assertEquals(5, copy.lookup("a"));
+        copy.update("a", 7);
+        assertEquals(5, dict.lookup("a"));
+        assertNotSame(dict, copy);
+    }
 }

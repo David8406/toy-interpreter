@@ -160,4 +160,16 @@ class ControllerTest {
         PrgState main = run(program);
         assertEquals(List.of(new IntValue(7)), main.getOut().toList());
     }
+
+    @Test
+    void example11ForkGivesTheResultOfSection14() throws Exception {
+        PrgState main = run(Examples.EX11);
+        List<Integer> out = main.getOut().toList().stream()
+                .map(v -> ((IntValue) v).val())
+                .sorted()
+                .toList();
+        assertEquals(List.of(10, 30, 30, 32), out);
+        assertEquals(new IntValue(10), main.getSymTable().lookup("v"));
+        assertEquals(Map.of(1, new IntValue(30)), main.getHeap().getContent());
+    }
 }

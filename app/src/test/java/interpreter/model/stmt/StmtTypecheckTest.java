@@ -8,8 +8,10 @@ import interpreter.model.exp.*;
 import interpreter.model.type.BoolType;
 import interpreter.model.type.IType;
 import interpreter.model.type.IntType;
+import interpreter.model.type.RefType;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
+import interpreter.model.value.StringValue;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -129,6 +131,80 @@ class StmtTypecheckTest {
     void anErrorInsideAForkIsFound() {
         IStmt program = new ForkStmt(new PrintStmt(new ArithExp(ArithOp.ADD,
                 new ValueExp(new BoolValue(true)), num(1))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+
+    private static final IType REF_INT = new RefType(new IntType());
+
+    @Test
+    void newOfTheRightTypeIsAccepted() throws MyException {
+        // Ref int v; new(v, 20)
+        IStmt program = new CompStmt(new VarDeclStmt("v", REF_INT),
+                new NewStmt("v", num(20)));
+        program.typecheck(env);
+    }
+
+    @Test
+    void newOfTheWrongTypeIsRejected() {
+        // Ref int v; new(v, true)
+        IStmt program = new CompStmt(new VarDeclStmt("v", REF_INT),
+                new NewStmt("v", new ValueExp(new BoolValue(true))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void newOnAVariableThatIsNotAReferenceIsRejected() {
+        // int v; new(v, 5)
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new NewStmt("v", num(5)));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void newWithAReferenceToAReferenceIsAccepted() throws MyException {
+        // Ref int v; Ref Ref int a; new(a, v)
+        IStmt program = new CompStmt(new VarDeclStmt("v", REF_INT),
+                new CompStmt(new VarDeclStmt("a", new RefType(REF_INT)),
+                        new NewStmt("a", new VarExp("v"))));
+        program.typecheck(env);
+    }
+
+    @Test
+    void writeHeapOfTheWrongTypeIsRejected() {
+        // Ref int v; wH(v, true)
+        IStmt program = new CompStmt(new VarDeclStmt("v", REF_INT),
+                new WriteHeapStmt("v", new ValueExp(new BoolValue(true))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void openRFileOfANonStringIsRejected() {
+        // openRFile(5)
+        IStmt program = new OpenRFileStmt(num(5));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void closeRFileOfANonStringIsRejected() {
+        // closeRFile(true)
+        IStmt program = new CloseRFileStmt(new ValueExp(new BoolValue(true)));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void readFileIntoAnIntVariableIsAccepted() throws MyException {
+        // int c; readFile("test.in", c)
+        IStmt program = new CompStmt(new VarDeclStmt("c", new IntType()),
+                new ReadFileStmt(new ValueExp(new StringValue("test.in")), "c"));
+        program.typecheck(env);
+    }
+
+    @Test
+    void readFileIntoANonIntVariableIsRejected() {
+        // bool b; readFile("test.in", b)
+        IStmt program = new CompStmt(new VarDeclStmt("b", new BoolType()),
+                new ReadFileStmt(new ValueExp(new StringValue("test.in")), "b"));
         assertThrows(TypeCheckException.class, () -> program.typecheck(env));
     }
 }

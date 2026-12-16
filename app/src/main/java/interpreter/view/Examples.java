@@ -120,4 +120,24 @@ public final class Examples {
                                             new CompStmt(new PrintStmt(new VarExp("v")),
                                                     new PrintStmt(new ReadHeapExp(new VarExp("a")))))))));
 
+    // Ex12: int v; v = true
+    public static final IStmt EX12 = new CompStmt(new VarDeclStmt("v", new IntType()),
+            new AssignStmt("v", new ValueExp(new BoolValue(true))));
+
+    // Ex13: bool c; c = true; (if c then int x else int x); print(x)
+    public static final IStmt EX13 = new CompStmt(new VarDeclStmt("c", new BoolType()),
+            new CompStmt(new AssignStmt("c", new ValueExp(new BoolValue(true))),
+                    new CompStmt(new IfStmt(new VarExp("c"),
+                            new VarDeclStmt("x", new IntType()),
+                            new VarDeclStmt("x", new IntType())),
+                            new PrintStmt(new VarExp("x")))));
+
+    // Ex14: int v; (if (v < 1) then print(v) else print(true + 1))
+    public static final IStmt EX14 = new CompStmt(new VarDeclStmt("v", new IntType()),
+            new IfStmt(new RelationalExp(RelOp.LT, new VarExp("v"), new ValueExp(new IntValue(1))),
+                    new PrintStmt(new VarExp("v")),
+                    new PrintStmt(new ArithExp(ArithOp.ADD,
+                            new ValueExp(new BoolValue(true)), new ValueExp(new IntValue(1))))));
+
+
 }

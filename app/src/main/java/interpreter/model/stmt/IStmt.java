@@ -11,9 +11,6 @@ import java.util.Optional;
 public interface IStmt {
     Optional<PrgState> execute(PrgState state) throws MyException;
 
-    default IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
-            throws MyException {
-        throw new TypeCheckException("typecheck is not implemented yet for " + this);
-    }
+    IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException;
 
 }

@@ -70,4 +70,65 @@ class StmtTypecheckTest {
     void nopKeepsTheEnvironment() throws MyException {
         assertSame(env, new NopStmt().typecheck(env));
     }
+
+    @Test
+    void ifWithANonBooleanConditionIsRejected() {
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new IfStmt(new VarExp("v"), new NopStmt(), new NopStmt()));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void aVariableDeclaredInABranchIsUnknownAfterTheIf() {
+        // bool c; (if c then int x else int x); print(x)
+        IStmt program = new CompStmt(new VarDeclStmt("c", new BoolType()),
+                new CompStmt(new IfStmt(new VarExp("c"),
+                        new VarDeclStmt("x", new IntType()),
+                        new VarDeclStmt("x", new IntType())),
+                        new PrintStmt(new VarExp("x"))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void branchesCanUseTheOuterVariables() throws MyException {
+        // int v; (if (v < 1) then v = 2 else v = 3)
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new IfStmt(new RelationalExp(RelOp.LT, new VarExp("v"), num(1)),
+                        new AssignStmt("v", num(2)),
+                        new AssignStmt("v", num(3))));
+        program.typecheck(env);
+    }
+
+    @Test
+    void whileWithANonBooleanConditionIsRejected() {
+        // int v; while (v) print(v)
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new WhileStmt(new VarExp("v"), new PrintStmt(new VarExp("v"))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void aVariableDeclaredInAWhileBodyIsUnknownAfterIt() {
+        // bool b; (while (b) int x); print(x)
+        IStmt program = new CompStmt(new VarDeclStmt("b", new BoolType()),
+                new CompStmt(new WhileStmt(new VarExp("b"), new VarDeclStmt("x", new IntType())),
+                        new PrintStmt(new VarExp("x"))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void aVariableDeclaredInAForkIsUnknownAfterIt() {
+        // int v; fork(int w); print(w)
+        IStmt program = new CompStmt(new VarDeclStmt("v", new IntType()),
+                new CompStmt(new ForkStmt(new VarDeclStmt("w", new IntType())),
+                        new PrintStmt(new VarExp("w"))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
+
+    @Test
+    void anErrorInsideAForkIsFound() {
+        IStmt program = new ForkStmt(new PrintStmt(new ArithExp(ArithOp.ADD,
+                new ValueExp(new BoolValue(true)), num(1))));
+        assertThrows(TypeCheckException.class, () -> program.typecheck(env));
+    }
 }
